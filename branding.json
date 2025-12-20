@@ -1,0 +1,56 @@
+{
+    "brand_hereandnow_languages": {
+        "organizationName": "HERE AND NOW - The Language Institute",
+        "website": "https://hereandnow.co.in",
+        "email": "contact@hereandnow.co.in",
+        "mobile": "+91 98410 520 70",
+        "slogan": "language learning is a journey",
+        "colors": {
+            "primary": "#004d80",
+            "secondary": "#b51900"
+        },
+        "logo": {
+            "title": "https://raw.githubusercontent.com/hereandnowai/mc-hn-languages/refs/heads/main/logos_hn_languages/2021%20-%20HN%20Lang%20Logo%20%26%20name%20V3.0%20-%202021%20-%20version%20RR.png",
+            "favicon": "https://raw.githubusercontent.com/hereandnowai/mc-hn-languages/refs/heads/main/logos_hn_languages/2021%20-%20HN%20Lang%20V3.0%20-%20logo%20alone.png"
+        },
+        "chatbot": {
+            "avatar": "https://raw.githubusercontent.com/hereandnowai/images/refs/heads/main/logos/caramel.jpeg",
+            "face": "https://raw.githubusercontent.com/hereandnowai/images/refs/heads/main/logos/caramel-face.jpeg"
+        },
+        "socialMedia": {
+            "blog": "https://hereandnowai.com/blog",
+            "linkedin": "https://www.linkedin.com/company/hereandnowai/",
+            "instagram": "https://instagram.com/hereandnow_ai",
+            "github": "https://github.com/hereandnowai",
+            "x": "https://x.com/hereandnow_ai",
+            "youtube": "https://youtube.com/@hereandnow_ai"
+        }
+    },
+    "brand_hereandnowai": {
+        "organizationName": "HERE AND NOW AI",
+        "website": "https://hereandnowai.com",
+        "email": "info@hereandnowai.com",
+        "mobile": "+91 996 296 1000",
+        "slogan": "designed with passion for innovation",
+        "colors": {
+            "primary": "#FFDF00",
+            "secondary": "#004040"
+        },
+        "logo": {
+            "title": "https://raw.githubusercontent.com/hereandnowai/images/refs/heads/main/logos/logo-of-here-and-now-ai.png",
+            "favicon": "https://raw.githubusercontent.com/hereandnowai/images/refs/heads/main/logos/favicon-logo-with-name.png"
+        },
+        "chatbot": {
+            "avatar": "https://raw.githubusercontent.com/hereandnowai/images/refs/heads/main/logos/caramel.jpeg",
+            "face": "https://raw.githubusercontent.com/hereandnowai/images/refs/heads/main/logos/caramel-face.jpeg"
+        },
+        "socialMedia": {
+            "blog": "https://hereandnowai.com/blog",
+            "linkedin": "https://www.linkedin.com/company/hereandnowai/",
+            "instagram": "https://instagram.com/hereandnow_ai",
+            "github": "https://github.com/hereandnowai",
+            "x": "https://x.com/hereandnow_ai",
+            "youtube": "https://youtube.com/@hereandnow_ai"
+        }
+    }
+}
