@@ -1,73 +1,57 @@
-# React + TypeScript + Vite
+# Language Exam Portal (TEF Canada & DELF B1)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A full-stack multi-language exam portal with AI-powered evaluation, built with React, Node.js, and PostgreSQL.
 
-Currently, two official plugins are available:
+## Features
+- **Multi-Language Support:** Currently supports French (TEF Canada, DELF B1).
+- **AI Evaluation:** Automated grading of written and oral productions using Ollama (Mistral/GPT OSS).
+- **Full-Stack Architecture:** Node.js/Express backend with PostgreSQL database.
+- **JWT Authentication:** Secure login and registration with role-based access control (Admin/Participant).
+- **Exam Management:** Admin dashboard to assign exams to specific users and approve results.
+- **Real-time Recording:** Integrated audio recorder for speaking sections.
+- **Responsive UI:** Modern, mobile-friendly interface built with Tailwind CSS.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Tech Stack
+- **Frontend:** React 19, Vite, TypeScript, Tailwind CSS, Lucide React.
+- **Backend:** Node.js, Express, PostgreSQL, Bcrypt, JSONWebToken.
+- **AI:** Ollama (Local LLM).
 
-## React Compiler
+## Port Configuration
+To avoid conflicts, this project uses specific ports:
+- **Frontend:** 5174
+- **Backend:** 5002
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Refer to `ports.md` for more details.
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Prerequisites
+- Node.js (v18+)
+- PostgreSQL
+- Ollama (with `mistral` model installed)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Installation
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+1. **Clone the repository**
+2. **Setup the Backend**
+   ```bash
+   cd server
+   npm install
+   # Create a .env file with DATABASE_URL and JWT_SECRET
+   npm run dev
+   ```
+3. **Setup the Frontend**
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### Database Setup
+Run the schema found in `server/src/models/schema.sql` to initialize the database.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## User Roles
+- **Admin:** Can assign exams, view all results, and approve/reject AI evaluations.
+- **Participant:** Can only access assigned exams and view their own approved results.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## License
+© 2025 HERE AND NOW AI

@@ -1,7 +1,8 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Trophy, ArrowLeft, Download, Share2, ArrowRight } from 'lucide-react';
-import { tefModelExams } from '../data/examData';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Trophy, ArrowLeft, Clock, CheckCircle, XCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { fetchMyResults } from '../services/api';
 
 const MapleLeaf = ({ className = "w-6 h-6" }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -9,140 +10,202 @@ const MapleLeaf = ({ className = "w-6 h-6" }: { className?: string }) => (
   </svg>
 );
 
-const Results: React.FC = () => {
-  const location = useLocation();
-  const { answers, examId } = location.state || { answers: {}, examId: '' };
-  const exam = tefModelExams.find(e => e.id === examId) || tefModelExams[0];
+interface ExamResult {
+  id: number;
+  exam_id: number;
+  exam_title: string;
+  exam_type: string;
+  score: number;
+  level: string;
+  status: 'pending' | 'approved' | 'rejected';
+  ai_feedback: string;
+  admin_feedback: string;
+  created_at: string;
+}
 
-  const results = exam.sections.map(section => {
-    if (section.id === 'writing' || section.id === 'speaking') {
-      return {
-        section: section.title,
-        score: 380,
-        max: 450,
-        level: 'B2+'
-      };
+const Results: React.FC = () => {
+  const { t } = useTranslation();
+  const [results, setResults] = useState<ExamResult[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      setUser(JSON.parse(userData));
     }
 
-    const correctCount = section.questions.reduce((acc, q) => {
-      const userAnswer = answers[`${section.id}_${q.id}`];
-      return userAnswer === q.correctAnswer ? acc + 1 : acc;
-    }, 0);
-
-    const maxScore = section.id === 'reading' ? 300 : 360;
-    const score = Math.round((correctCount / section.questions.length) * maxScore);
-    
-    let level = 'A1';
-    const percentage = (correctCount / section.questions.length) * 100;
-    if (percentage >= 85) level = 'C2';
-    else if (percentage >= 75) level = 'C1';
-    else if (percentage >= 60) level = 'B2';
-    else if (percentage >= 45) level = 'B1';
-    else if (percentage >= 30) level = 'A2';
-
-    return {
-      section: section.title,
-      score,
-      max: maxScore,
-      level
+    const loadResults = async () => {
+      try {
+        const data = await fetchMyResults();
+        setResults(data);
+      } catch (error) {
+        console.error('Failed to fetch results:', error);
+      } finally {
+        setLoading(false);
+      }
     };
-  });
+    loadResults();
+  }, []);
 
-  const totalScore = results.reduce((acc, curr) => acc + curr.score, 0);
-  const maxTotal = results.reduce((acc, curr) => acc + curr.max, 0);
+  if (loading) return (
+    <div className="flex flex-col items-center justify-center min-h-[60vh]">
+      <Loader2 className="w-12 h-12 text-canada-red animate-spin mb-4" />
+      <p className="text-slate-500 font-bold animate-pulse">{t('common.loading')}</p>
+    </div>
+  );
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return <CheckCircle className="w-5 h-5 text-emerald-500" />;
+      case 'rejected':
+        return <XCircle className="w-5 h-5 text-red-500" />;
+      default:
+        return <Clock className="w-5 h-5 text-amber-500" />;
+    }
+  };
+
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return 'Approuvé';
+      case 'rejected':
+        return 'Rejeté';
+      default:
+        return 'En attente d\'approbation';
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'approved':
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      case 'rejected':
+        return 'bg-red-50 text-red-700 border-red-200';
+      default:
+        return 'bg-amber-50 text-amber-700 border-amber-200';
+    }
+  };
 
   return (
     <div className="max-w-5xl mx-auto py-8 px-4">
-      <div className="bg-white rounded-[3rem] shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-hidden mb-12">
-        <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-16 text-center text-white relative overflow-hidden">
-          <div className="relative z-10">
-            <div className="inline-flex items-center justify-center w-28 h-28 rounded-[2rem] bg-white/10 backdrop-blur-xl border border-white/20 mb-8 shadow-2xl">
-              <Trophy size={56} className="text-canada-red" />
-            </div>
-            <h2 className="text-5xl font-black mb-4 tracking-tight">Félicitations, Jean !</h2>
-            <p className="text-slate-300 text-xl font-medium max-w-lg mx-auto leading-relaxed">
-              Vous avez complété l'examen blanc avec succès. Voici votre analyse de performance.
-            </p>
-          </div>
-          
-          {/* Background decorations */}
-          <div className="absolute top-0 left-0 w-full h-full opacity-20">
-            <div className="absolute top-10 left-10 w-32 h-32 bg-canada-red rounded-full blur-3xl"></div>
-            <div className="absolute bottom-10 right-10 w-48 h-48 bg-slate-500 rounded-full blur-3xl"></div>
-          </div>
-          
-          {/* Maple Leaf Watermark */}
-          <div className="absolute -right-10 -bottom-10 opacity-10 rotate-12">
-            <MapleLeaf className="w-64 h-64 text-white" />
-          </div>
+      <div className="mb-12">
+        <div className="inline-flex items-center space-x-2 px-4 py-1.5 bg-red-50 text-canada-red rounded-full text-xs font-black uppercase tracking-widest mb-4 border border-red-100">
+          <MapleLeaf className="w-3 h-3" />
+          <span>Mes résultats</span>
         </div>
-
-        <div className="p-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-            <div className="text-center p-10 bg-slate-50 rounded-[2.5rem] border border-slate-100 shadow-inner">
-              <p className="text-slate-400 font-black uppercase tracking-widest text-xs mb-4">Score Global</p>
-              <div className="flex items-baseline justify-center space-x-2">
-                <span className="text-7xl font-black text-slate-900 tracking-tighter">{totalScore}</span>
-                <span className="text-2xl font-bold text-slate-400">/ {maxTotal}</span>
-              </div>
-            </div>
-            <div className="text-center p-10 bg-red-50 rounded-[2.5rem] border border-red-100 shadow-inner">
-              <p className="text-canada-red font-black uppercase tracking-widest text-xs mb-4">Niveau Estimé</p>
-              <div className="flex items-center justify-center space-x-4">
-                <span className="text-7xl font-black text-canada-red tracking-tighter">B2+</span>
-                <div className="text-left">
-                  <p className="text-sm font-black text-slate-900 uppercase">Avancé</p>
-                  <p className="text-xs font-bold text-canada-red">Équivalent CLB 8</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <h3 className="text-2xl font-black text-slate-900 mb-8 tracking-tight">Analyse détaillée par compétence</h3>
-          <div className="grid gap-6">
-            {results.map((res, idx) => (
-              <div key={idx} className="group flex flex-col md:flex-row md:items-center justify-between p-8 bg-white border border-slate-100 rounded-[2rem] hover:border-red-200 hover:shadow-xl hover:shadow-red-50 transition-all duration-300">
-                <div className="mb-6 md:mb-0">
-                  <div className="flex items-center space-x-3 mb-2">
-                    <h4 className="text-xl font-black text-slate-900">{res.section}</h4>
-                    <span className="px-3 py-1 bg-red-100 text-canada-red rounded-full text-xs font-black uppercase tracking-widest">
-                      {res.level}
-                    </span>
-                  </div>
-                  <p className="text-slate-500 font-medium">Performance stable par rapport à la session précédente</p>
-                </div>
-                <div className="flex items-center space-x-8">
-                  <div className="text-right">
-                    <p className="text-3xl font-black text-slate-900 tracking-tighter">{res.score} <span className="text-lg text-slate-300">/ {res.max}</span></p>
-                    <div className="w-48 bg-slate-100 h-3 rounded-full mt-3 overflow-hidden">
-                      <div 
-                        className="bg-canada-red h-full rounded-full transition-all duration-1000 group-hover:bg-red-500" 
-                        style={{ width: `${(res.score / res.max) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                  <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-slate-50 items-center justify-center text-slate-400 group-hover:bg-red-50 group-hover:text-canada-red transition-colors">
-                    <ArrowRight size={24} />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="p-12 bg-slate-50 border-t border-slate-100 flex flex-col md:flex-row gap-6">
-          <button className="flex-1 flex items-center justify-center py-5 bg-slate-900 text-white rounded-[1.5rem] font-black text-lg hover:bg-slate-800 transition-all duration-300 shadow-xl shadow-slate-200 active:scale-95">
-            <Download size={24} className="mr-3" />
-            Télécharger le rapport PDF
-          </button>
-          <button className="flex-1 flex items-center justify-center py-5 bg-white border-2 border-slate-200 text-slate-700 rounded-[1.5rem] font-black text-lg hover:bg-slate-50 hover:border-slate-300 transition-all duration-300 active:scale-95">
-            <Share2 size={24} className="mr-3" />
-            Partager mes résultats
-          </button>
-        </div>
+        <h2 className="text-4xl font-black text-slate-900 tracking-tight mb-2">
+          Bienvenue, {user?.name || 'Candidat'} !
+        </h2>
+        <p className="text-lg text-slate-500">
+          Consultez vos résultats d'examens ci-dessous.
+        </p>
       </div>
 
-      <Link to="/" className="inline-flex items-center text-slate-400 font-black uppercase tracking-widest text-xs hover:text-slate-900 transition-colors group">
+      {results.length === 0 ? (
+        <div className="bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/50 border border-slate-100 p-16 text-center">
+          <div className="inline-flex items-center justify-center w-24 h-24 bg-slate-50 rounded-full mb-6">
+            <Trophy className="w-12 h-12 text-slate-300" />
+          </div>
+          <h3 className="text-2xl font-black text-slate-900 mb-2">Aucun résultat disponible</h3>
+          <p className="text-slate-500 max-w-md mx-auto mb-8">
+            Vous n'avez pas encore passé d'examen ou vos résultats sont en cours de traitement.
+          </p>
+          <Link 
+            to="/"
+            className="inline-flex items-center px-8 py-4 bg-slate-900 text-white rounded-2xl font-black hover:bg-slate-800 transition-all"
+          >
+            Voir mes examens
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {results.map((result) => (
+            <div 
+              key={result.id} 
+              className="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden hover:shadow-2xl transition-shadow"
+            >
+              <div className="p-8">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <h3 className="text-xl font-black text-slate-900">{result.exam_title}</h3>
+                      <span className={`inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-bold border ${getStatusColor(result.status)}`}>
+                        {getStatusIcon(result.status)}
+                        <span className="ml-1">{getStatusText(result.status)}</span>
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-500 font-medium">
+                      Soumis le {new Date(result.created_at).toLocaleDateString('fr-FR', { 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </p>
+                  </div>
+
+                  {result.status === 'approved' ? (
+                    <div className="flex items-center space-x-8">
+                      <div className="text-center">
+                        <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Score</p>
+                        <p className="text-3xl font-black text-slate-900">
+                          {result.score} <span className="text-lg text-slate-400">/ 100</span>
+                        </p>
+                      </div>
+                      <div className="text-center px-6 py-3 bg-canada-red rounded-2xl">
+                        <p className="text-xs font-black text-red-200 uppercase tracking-widest mb-1">Niveau</p>
+                        <p className="text-2xl font-black text-white">{result.level || 'N/A'}</p>
+                      </div>
+                    </div>
+                  ) : result.status === 'pending' ? (
+                    <div className="flex items-center space-x-3 px-6 py-4 bg-amber-50 rounded-2xl border border-amber-200">
+                      <AlertCircle className="w-6 h-6 text-amber-500" />
+                      <div>
+                        <p className="font-bold text-amber-800">En attente de validation</p>
+                        <p className="text-sm text-amber-600">Un administrateur vérifiera bientôt votre examen.</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center space-x-3 px-6 py-4 bg-red-50 rounded-2xl border border-red-200">
+                      <XCircle className="w-6 h-6 text-red-500" />
+                      <div>
+                        <p className="font-bold text-red-800">Examen rejeté</p>
+                        <p className="text-sm text-red-600">Contactez votre administrateur pour plus d'informations.</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Show feedback only for approved results */}
+                {result.status === 'approved' && (result.ai_feedback || result.admin_feedback) && (
+                  <div className="mt-6 pt-6 border-t border-slate-100">
+                    {result.ai_feedback && (
+                      <div className="bg-slate-50 p-6 rounded-2xl mb-4">
+                        <h4 className="font-black text-slate-900 mb-2 flex items-center">
+                          <MapleLeaf className="w-4 h-4 mr-2 text-canada-red" />
+                          Évaluation IA
+                        </h4>
+                        <p className="text-slate-600 leading-relaxed">{result.ai_feedback}</p>
+                      </div>
+                    )}
+                    {result.admin_feedback && (
+                      <div className="bg-blue-50 p-6 rounded-2xl">
+                        <h4 className="font-black text-blue-900 mb-2">Commentaire de l'administrateur</h4>
+                        <p className="text-blue-700 leading-relaxed">{result.admin_feedback}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Link to="/" className="inline-flex items-center mt-12 text-slate-400 font-black uppercase tracking-widest text-xs hover:text-slate-900 transition-colors group">
         <div className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center mr-3 group-hover:border-slate-900 transition-colors">
           <ArrowLeft size={16} />
         </div>

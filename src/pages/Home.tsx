@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { BookOpen, Headphones, PenTool, Mic, ArrowRight, CheckCircle, Clock, Trophy, FileText } from 'lucide-react';
-import { tefModelExams } from '../data/examData';
+import { fetchExams } from '../services/api';
 
 const MapleLeaf = ({ className = "w-6 h-6" }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -10,74 +11,108 @@ const MapleLeaf = ({ className = "w-6 h-6" }: { className?: string }) => (
 );
 
 const Home: React.FC = () => {
+  const { t } = useTranslation();
+  const [exams, setExams] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadExams = async () => {
+      try {
+        const data = await fetchExams();
+        setExams(data);
+      } catch (error) {
+        console.error('Error fetching exams:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadExams();
+  }, []);
+
+  if (loading) {
+    return <div className="flex items-center justify-center min-h-[400px]">{t('home.loading', 'Chargement des examens...')}</div>;
+  }
+
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-12 relative">
         <div className="inline-flex items-center space-x-2 px-4 py-1.5 bg-red-50 text-canada-red rounded-full text-xs font-black uppercase tracking-widest mb-4 border border-red-100">
           <MapleLeaf className="w-3 h-3" />
-          <span>Session 2025 • TEF Canada</span>
+          <span>{t('home.session', 'Session d\'entraînement active')}</span>
         </div>
         <h2 className="text-5xl font-black text-slate-900 tracking-tight mb-4">
-          Examens Blancs <br/>TEF Canada
+          {t('home.title')}
         </h2>
         <p className="text-xl text-slate-500 max-w-2xl leading-relaxed">
-          Choisissez un examen complet pour vous entraîner dans les conditions réelles. Chaque examen comprend les 4 épreuves obligatoires.
+          {t('home.subtitle')}
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {tefModelExams.map((exam) => (
-          <div key={exam.id} className="group bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 p-8 hover:shadow-2xl hover:shadow-red-100 transition-all duration-300 relative overflow-hidden">
-            <div className="relative z-10">
-              <div className="flex items-start justify-between mb-8">
-                <div className="bg-canada-red w-16 h-16 rounded-2xl text-white flex items-center justify-center shadow-lg shadow-red-200">
-                  <FileText size={32} />
-                </div>
-                <span className="text-xs font-black px-3 py-1.5 bg-slate-100 text-slate-500 rounded-xl uppercase tracking-widest">
-                  Disponible
-                </span>
-              </div>
-              
-              <h3 className="text-2xl font-black text-slate-900 mb-2">{exam.title}</h3>
-              
-              <div className="grid grid-cols-2 gap-4 mb-8">
-                <div className="flex items-center text-sm font-bold text-slate-400">
-                  <BookOpen size={16} className="mr-2 text-canada-red" />
-                  Compréhension écrite
-                </div>
-                <div className="flex items-center text-sm font-bold text-slate-400">
-                  <Headphones size={16} className="mr-2 text-canada-red" />
-                  Compréhension orale
-                </div>
-                <div className="flex items-center text-sm font-bold text-slate-400">
-                  <PenTool size={16} className="mr-2 text-canada-red" />
-                  Expression écrite
-                </div>
-                <div className="flex items-center text-sm font-bold text-slate-400">
-                  <Mic size={16} className="mr-2 text-canada-red" />
-                  Expression orale
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-4 text-sm font-bold text-slate-400 mb-8">
-                <div className="flex items-center">
-                  <Clock size={16} className="mr-1.5" />
-                  2h 55min total
-                </div>
-              </div>
-
-              <Link
-                to={`/exam/${exam.id}`}
-                className="flex items-center justify-center w-full py-4 px-6 bg-slate-900 text-white rounded-2xl font-black text-lg hover:bg-canada-red transition-all duration-300 group-hover:translate-y-[-2px]"
-              >
-                Lancer l'examen complet
-                <ArrowRight size={20} className="ml-2 group-hover:translate-x-1 transition-transform" />
-              </Link>
+        {exams.length === 0 ? (
+          <div className="col-span-full bg-white rounded-3xl border-2 border-dashed border-slate-200 p-12 text-center">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-50 rounded-full mb-6">
+              <Trophy className="w-10 h-10 text-slate-300" />
             </div>
-            
-            <div className="absolute -right-8 -top-8 w-32 h-32 bg-canada-red opacity-[0.03] rounded-full blur-3xl group-hover:opacity-[0.08] transition-opacity"></div>
+            <h3 className="text-xl font-black text-slate-900 mb-2">Aucun examen assigné</h3>
+            <p className="text-slate-500 max-w-md mx-auto">
+              Vous n'avez pas d'examen en attente pour le moment. Contactez votre administrateur pour obtenir une nouvelle assignation.
+            </p>
           </div>
-        ))}
+        ) : (
+          exams.map((exam) => (
+            <div key={exam.assignment_id || exam.id} className="group bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 p-8 hover:shadow-2xl hover:shadow-red-100 transition-all duration-300 relative overflow-hidden">
+              <div className="relative z-10">
+                <div className="flex items-start justify-between mb-8">
+                  <div className="bg-canada-red w-16 h-16 rounded-2xl text-white flex items-center justify-center shadow-lg shadow-red-200">
+                    <FileText size={32} />
+                  </div>
+                  <span className="text-xs font-black px-3 py-1.5 bg-slate-100 text-slate-500 rounded-xl uppercase tracking-widest">
+                    {exam.assignment_id ? `Assigné le ${new Date(exam.assigned_at).toLocaleDateString()}` : t('home.available', 'Disponible')}
+                  </span>
+                </div>
+                
+                <h3 className="text-2xl font-black text-slate-900 mb-2">{exam.title}</h3>
+                
+                <div className="grid grid-cols-2 gap-4 mb-8">
+                  <div className="flex items-center text-sm font-bold text-slate-400">
+                    <BookOpen size={16} className="mr-2 text-canada-red" />
+                    {t('home.reading', 'Compréhension écrite')}
+                  </div>
+                  <div className="flex items-center text-sm font-bold text-slate-400">
+                    <Headphones size={16} className="mr-2 text-canada-red" />
+                    {t('home.listening', 'Compréhension orale')}
+                  </div>
+                  <div className="flex items-center text-sm font-bold text-slate-400">
+                    <PenTool size={16} className="mr-2 text-canada-red" />
+                    {t('home.writing', 'Expression écrite')}
+                  </div>
+                  <div className="flex items-center text-sm font-bold text-slate-400">
+                    <Mic size={16} className="mr-2 text-canada-red" />
+                    {t('home.speaking', 'Expression orale')}
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-4 text-sm font-bold text-slate-400 mb-8">
+                  <div className="flex items-center">
+                    <Clock size={16} className="mr-1.5" />
+                    2h 55min total
+                  </div>
+                </div>
+
+                <Link
+                  to={`/exam/${exam.id}${exam.assignment_id ? `?assignmentId=${exam.assignment_id}` : ''}`}
+                  className="flex items-center justify-center w-full py-4 px-6 bg-slate-900 text-white rounded-2xl font-black text-lg hover:bg-canada-red transition-all duration-300 group-hover:translate-y-[-2px]"
+                >
+                  {t('home.startExam', 'Lancer l\'examen complet')}
+                  <ArrowRight size={20} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </div>
+              
+              <div className="absolute -right-8 -top-8 w-32 h-32 bg-canada-red opacity-[0.03] rounded-full blur-3xl group-hover:opacity-[0.08] transition-opacity"></div>
+            </div>
+          ))
+        )}
       </div>
 
       <div className="mt-16 bg-gradient-to-br from-slate-900 to-slate-800 rounded-[2.5rem] p-12 text-white relative overflow-hidden shadow-2xl shadow-slate-200">
@@ -85,11 +120,11 @@ const Home: React.FC = () => {
           <div className="max-w-xl">
             <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest mb-6">
               <MapleLeaf className="w-3 h-3 text-canada-red animate-pulse" />
-              <span>Nouveau : Évaluation IA v4.0</span>
+              <span>{t('home.aiBadge', 'Nouveau : Évaluation IA v4.0')}</span>
             </div>
-            <h3 className="text-4xl font-black mb-6 leading-tight">Correction automatique par Intelligence Artificielle</h3>
+            <h3 className="text-4xl font-black mb-6 leading-tight">{t('home.aiTitle', 'Correction automatique par Intelligence Artificielle')}</h3>
             <p className="text-slate-300 text-lg leading-relaxed mb-8">
-              Nos algorithmes analysent votre grammaire, votre vocabulaire et la structure de vos arguments selon la grille officielle de la CCI Paris Île-de-France.
+              {t('home.aiDescription', 'Nos algorithmes analysent votre grammaire, votre vocabulaire et la structure de vos arguments selon la grille officielle de la CCI Paris Île-de-France.')}
             </p>
             <div className="flex flex-wrap gap-4">
               {['Grammaire', 'Vocabulaire', 'Cohérence', 'Pertinence'].map((tag) => (
